@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WriteToRoot | Write. Then Root.</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. DESIGN VARIABLES (Cream & Georgia Theme) --- */
+        :root {
+            --primary: #1a472a;       /* Dark Forest Green */
+            --bg-cream: #faf9f6;      /* Light Cream Background */
+            --white: #ffffff;
+            --text-dark: #333;
+            --price-color: #555;
+            --border: #e0e0e0;
+            
+            --font-body: 'Georgia', serif; /* The Organic Feel */
+            --font-ui: sans-serif;         /* For buttons/prices */
+        }
+
+        /* --- 2. GLOBAL RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        button { cursor: pointer; font-family: var(--font-ui); }
+        img { max-width: 100%; height: auto; display: block; }
+        ul { list-style: none; }
+
+        /* --- 3. UTILITIES --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .section-padding { padding: 4rem 0; }
+        .text-center { text-align: center; }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 4px;
+            font-weight: 600;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            font-family: var(--font-ui);
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+        .btn-primary:hover {
+            background-color: #143620;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            border-color: var(--white);
+            color: var(--white);
+            background-color: rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+        }
+        .btn-outline:hover {
+            background-color: var(--white);
+            color: var(--primary);
+        }
+
+        /* --- 4. NAVIGATION --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            background-color: var(--white);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { font-family: var(--font-ui); font-size: 1rem; }
+        
+        .cart-icon-wrapper { position: relative; cursor: pointer; font-size: 1.3rem; }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-ui);
+        }
+
+        /* --- 5. HERO SECTION (Updated as per Task 1) --- */
+        .hero {
+            background: 
+                linear-gradient(rgba(0,0,0,0.40), rgba(0,0,0,0.25)),
+                url('assets/hero-leaves.jpg') center/cover no-repeat;
+            color: white;
+            padding: 8rem 1rem;
+            text-align: center;
+            position: relative;
+        }
+        .hero h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 1rem; 
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .hero p { 
+            font-size: 1.3rem; 
+            margin-bottom: 2.5rem; 
+            font-weight: 300; 
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- 6. ABOUT --- */
+        .about-msg { 
+            font-size: 1.2rem; 
+            max-width: 750px; 
+            margin: 0 auto; 
+            color: #555; 
+            line-height: 1.8;
+        }
+
+        /* --- 7. PRODUCT GRID --- */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.5rem;
+            margin-top: 2rem;
+        }
+        .product-card {
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .img-wrapper {
+            height: 300px;
+            background-color: #f0f0f0;
+            overflow: hidden;
+        }
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover img { transform: scale(1.05); }
+        
+        .card-details { padding: 1.5rem; text-align: left; }
+        .product-name { font-size: 1.2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: bold; }
+        .price { color: var(--price-color); font-weight: 600; font-family: var(--font-ui); }
+
+        /* --- 8. SUSTAINABILITY (How It Works) --- */
+        .sustainability { background-color: #E8EFE9; border-top: 1px solid #dcdcdc; }
+        .steps {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+        .step { text-align: center; max-width: 250px; }
+        .step i { 
+            font-size: 2.5rem; 
+            color: var(--primary); 
+            margin-bottom: 1.5rem; 
+        }
+
+        /* --- 9. FOOTER --- */
+        footer { background-color: var(--primary); color: #fff; padding: 3rem 0; text-align: center; }
+        .footer-links { margin-top: 1.5rem; display: flex; justify-content: center; gap: 2rem; font-size: 0.9rem; opacity: 0.8; font-family: var(--font-ui); }
+        .footer-links a:hover { opacity: 1; text-decoration: underline; }
+
+        /* --- 10. MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(2px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--bg-cream);
+            padding: 2.5rem;
+            border-radius: 8px;
+            max-width: 900px;
+            width: 90%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        .close-modal {
+            position: absolute; top: 1rem; right: 1.5rem;
+            font-size: 2rem; background: none; border: none; cursor: pointer; color: #888;
+        }
+        .quantity-selector { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+        .qty-btn { width: 35px; height: 35px; background: #eee; border: none; border-radius: 4px; font-weight: bold; }
+        .sustain-note {
+            margin-top: 1rem; font-size: 0.95rem; color: var(--primary);
+            font-style: italic; border-left: 3px solid var(--primary); padding-left: 1rem;
+        }
+
+        /* --- 11. CART DRAWER --- */
+        .cart-drawer {
+            position: fixed; top: 0; right: -400px;
+            width: 400px; height: 100%;
+            background: var(--white);
+            box-shadow: -5px 0 30px rgba(0,0,0,0.15);
+            z-index: 1001;
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column; padding: 2.5rem;
+        }
+        .cart-drawer.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1.5rem;}
+        .cart-items { flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid #f9f9f9; padding-bottom: 1rem; }
+        .cart-footer { border-top: 1px solid #eee; padding-top: 1.5rem; }
+        .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.3rem; margin-bottom: 1.5rem; color: var(--primary); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .modal-content { grid-template-columns: 1fr; gap: 1.5rem; max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
+            .cart-drawer { width: 100%; right: -100%; }
+            .steps { gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">WriteToRoot</a>
+                <div class="nav-links">
+                    <a href="#products">Shop</a>
+                    <a href="#about">Philosophy</a>
+                    <div class="cart-icon-wrapper" onclick="toggleCart()">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                        <span class="cart-count" id="cart-count">0</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Write. Then Root.</h1>
+            <p>A call to action — you write, then you root the product in the soil.</p>
+            <a href="#products" class="btn btn-outline">Explore Collection</a>
+        </div>
+    </section>
+
+    <section id="about" class="section-padding text-center">
+        <div class="container">
+            <h2>Our Philosophy</h2>
+            <br>
+            <p class="about-msg">We believe that the end of a product's life should be the beginning of something new. Our stationery doesn't just end up in a landfill; it blooms into life.</p>
+        </div>
+    </section>
+
+    <section id="products" class="section-padding">
+        <div class="container">
+            <h2 class="text-center">The Collection</h2>
+            <div class="product-grid" id="product-grid">
+                </div>
+        </div>
+    </section>
+
+    <section class="section-padding sustainability">
+        <div class="container">
+            <h2 class="text-center">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <i class="fa-solid fa-pen-nib"></i>
+                    <h3>1. Write</h3>
+                    <p>Use your stationery until it's too short to use or the year is over.</p>
+                </div>
+                <div class="step">
+                    <i class="fa-solid fa-seedling"></i>
+                    <h3>2. Root</h3>
+                    <p>Plant the remaining stub or paper in a pot with soil.</p>
+                </div>
+                <div class="step">
+                    <i class="fa-solid fa-sun"></i>
+                    <h3>3. Grow</h3>
+                    <p>Give it water and sunlight, and watch herbs or wildflowers bloom.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 WriteToRoot. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Shipping</a>
+                <a href="#">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="productModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <div class="modal-img-container">
+                <img src="" alt="" id="modalImg" style="border-radius: 8px;">
+            </div>
+            <div class="modal-info">
+                <h2 id="modalTitle">Product Title</h2>
+                <span class="price" id="modalPrice">$0.00</span>
+                <p id="modalDesc" style="margin-top:1rem; color:#555;">Description goes here.</p>
+                <div class="sustain-note" id="modalNote">Eco note here.</div>
+                
+                <div class="quantity-selector">
+                    <button class="qty-btn" onclick="adjustQty(-1)">-</button>
+                    <span id="modalQty" style="font-weight:600; min-width:20px; text-align:center;">1</span>
+                    <button class="qty-btn" onclick="adjustQty(1)">+</button>
+                </div>
+                
+                <button class="btn btn-primary" onclick="addToCartFromModal()">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Your Roots</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p style="text-align:center; padding-top:2rem;">Your cart is empty.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Subtotal</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="checkout()">Simulate Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA (Using Local Images as per Prompt 2) ---
+        const products = [
+            {
+                id: 1,
+                name: "Plantable Pen",
+                price: 4.50,
+                image: "pen.png", 
+                desc: "A smooth ballpoint pen made from recycled cardboard. Once the ink is gone, plant the capsule end to grow basil.",
+                note: "Reduces plastic waste by 95%."
+            },
+            {
+                id: 2,
+                name: "Seed Calendar 2026",
+                price: 24.00,
+                image: "calendar.png", 
+                desc: "Twelve months of beautiful eco-art. Each page is embedded with seasonal flower seeds. Tear off the month and plant it.",
+                note: "Paper made from post-consumer cotton waste."
+            },
+            {
+                id: 3,
+                name: "Sprout Pencil Pack",
+                price: 12.00,
+                image: "pencil.png", 
+                desc: "A pack of 5 graphite pencils. Contains seeds for Daisy, Carnation, and Forget-me-not.",
+                note: "Cedar wood from sustainably managed forests."
+            },
+            {
+                id: 4,
+                name: "Root Notebook",
+                price: 18.50,
+                image: "notebook.png", 
+                desc: "Lay-flat binding with 100 recycled pages. The cover is fully biodegradable and seed-infused.",
+                note: "Biodegrades within 6 months in soil."
+            }
+        ];
+
+        // --- STATE & LOGIC ---
+        let cart = JSON.parse(localStorage.getItem('wtr_cart')) || [];
+        let currentModalProduct = null;
+        let currentQty = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+        });
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <article class="product-card" onclick="openModal(${p.id})">
+                    <div class="img-wrapper">
+                        <img src="${p.image}" alt="${p.name}">
+                    </div>
+                    <div class="card-details">
+                        <h3 class="product-name">${p.name}</h3>
+                        <span class="price">$${p.price.toFixed(2)}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openModal(id) {
+            const product = products.find(p => p.id === id);
+            currentModalProduct = product;
+            currentQty = 1;
+
+            document.getElementById('modalTitle').innerText = product.name;
+            document.getElementById('modalPrice').innerText = `$${product.price.toFixed(2)}`;
+            document.getElementById('modalDesc').innerText = product.desc;
+            document.getElementById('modalImg').src = product.image;
+            document.getElementById('modalImg').alt = product.name;
+            document.getElementById('modalNote').innerText = "Sustainability Root: " + product.note;
+            document.getElementById('modalQty').innerText = currentQty;
+
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        function adjustQty(amount) {
+            if (currentQty + amount >= 1) {
+                currentQty += amount;
+                document.getElementById('modalQty').innerText = currentQty;
+            }
+        }
+
+        function addToCartFromModal() {
+            if (!currentModalProduct) return;
+            const existingItem = cart.find(item => item.id === currentModalProduct.id);
+            if (existingItem) {
+                existingItem.qty += currentQty;
+            } else {
+                cart.push({ ...currentModalProduct, qty: currentQty });
+            }
+            saveCart();
+            closeModal();
+            toggleCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem('wtr_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('cart-count').innerText = totalCount;
+
+            const itemsContainer = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="text-align:center; padding-top:2rem; color:#888;">Your cart is empty.</p>';
+            } else {
+                itemsContainer.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <img src="${item.image}" style="width:60px; height:60px; object-fit:cover; border-radius:4px;">
+                        <div style="flex-grow:1;">
+                            <h4 style="font-size:0.95rem; font-family:var(--font-ui);">${item.name}</h4>
+                            <p style="font-size:0.85rem; color:#666; font-family:var(--font-ui);">$${item.price.toFixed(2)} x ${item.qty}</p>
+                        </div>
+                        <button onclick="removeItem(${item.id})" style="background:none; border:none; color:#999; cursor:pointer;">&times;</button>
+                    </div>
+                `).join('');
+            }
+
+            const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            document.getElementById('cartTotal').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+        }
+
+        function toggleCart() {
+            document.getElementById('cartDrawer').classList.toggle('open');
+        }
+
+        function checkout() {
+            if(cart.length === 0) return;
+            alert('Proceeding to simulated checkout...\n\nThank you for choosing to WriteToRoot!');
+            cart = [];
+            saveCart();
+            toggleCart();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target == modal) closeModal();
+        }
+    </script>
+</body>
+</html>
